@@ -209,3 +209,24 @@ async def test_keyboard_navigation_with_disabled_options() -> None:
         "4",
         "1",
     ]
+
+
+async def test_page_movement_with_empty_content_region() -> None:
+    """Regression test for https://github.com/Textualize/textual/issues/6764."""
+
+    class ZeroContentHeightOptionListApp(App[None]):
+        CSS = "OptionList { height: 2; }"
+
+        def compose(self) -> ComposeResult:
+            yield OptionList("one", "two", "three")
+
+    async with ZeroContentHeightOptionListApp().run_test() as pilot:
+        option_list = pilot.app.query_one(OptionList)
+        assert not option_list.scrollable_content_region
+        option_list.focus()
+        option_list.highlighted = 0
+        await pilot.press("pagedown")
+        assert option_list.highlighted == 0
+        option_list.highlighted = 2
+        await pilot.press("pageup")
+        assert option_list.highlighted == 2

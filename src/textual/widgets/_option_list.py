@@ -994,16 +994,23 @@ class OptionList(ScrollView, can_focus=True):
         Args:
             direction: `-1` to move up a page, `1` to move down a page.
         """
-        if not self._options:
+        if not self._options or not self.scrollable_content_region:
             return
 
         height = self.scrollable_content_region.height
+        try:
+            current_line = self._index_to_line[self.highlighted or 0]
+        except KeyError:
+            return
+        lines = self._lines
+        if not lines:
+            return
         y = clamp(
-            self._index_to_line[self.highlighted or 0] + direction * height,
+            current_line + direction * height,
             0,
-            len(self._lines) - 1,
+            len(lines) - 1,
         )
-        option_index = self._lines[y][0]
+        option_index = lines[y][0]
         self.highlighted = _widget_navigation.find_next_enabled_no_wrap(
             candidates=self._options,
             anchor=option_index,
