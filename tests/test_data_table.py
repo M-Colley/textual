@@ -1489,3 +1489,24 @@ async def test_clicking_border_link_doesnt_crash():
         # Test clicking the link in the border doesn't crash with KeyError: 'row'
         await pilot.click(DataTable, offset=(5, 0))
         assert app.link_clicked is True
+
+
+async def test_fixed_rows_exceeding_row_count() -> None:
+    """Regression test for https://github.com/Textualize/textual/issues/6762."""
+
+    class FixedRowsApp(App[None]):
+        def compose(self) -> ComposeResult:
+            yield DataTable(fixed_rows=3)
+
+        def on_mount(self) -> None:
+            table = self.query_one(DataTable)
+            table.add_columns("A", "B")
+
+    app = FixedRowsApp()
+    async with app.run_test() as pilot:
+        table = app.query_one(DataTable)
+        await pilot.pause()
+        assert table.row_count == 0
+        table.add_row("1", "2")
+        await pilot.pause()
+        assert table.row_count == 1

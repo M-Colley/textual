@@ -2480,8 +2480,9 @@ class DataTable(ScrollView, Generic[CellType], can_focus=True):
         scroll_x, scroll_y = self.scroll_offset
 
         fixed_row_keys: list[RowKey] = [
-            self._row_locations.get_key(row_index)
-            for row_index in range(self.fixed_rows)
+            row_key
+            for row_index in range(min(self.fixed_rows, self.row_count))
+            if (row_key := self._row_locations.get_key(row_index)) is not None
         ]
 
         fixed_rows_height = sum(
